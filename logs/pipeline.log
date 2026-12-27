@@ -1,0 +1,88 @@
+2026-12-27 11:25:35 | INFO    | ========================================================================
+2026-12-27 11:25:35 | INFO    | Starting ML retraining pipeline | run_id=run_manual_20261227T055535Z_e44d | trigger=manual
+2026-12-27 11:25:35 | INFO    | [Stage 1/6] Ingesting and validating data...
+2026-12-27 11:25:35 | INFO    | Data validated | source=base_dataset:customers.csv | total_rows=1200 | new_batch=0 | classes={'0': 659, '1': 541}
+2026-12-27 11:25:35 | INFO    | [Stage 2/6] Preprocessing features and splitting train/test...
+2026-12-27 11:25:35 | INFO    | Split ready | train=960 | test=240 | duplicates_removed=0
+2026-12-27 11:25:35 | INFO    | [Stage 3/6] Training candidate models with 5-fold stratified CV...
+2026-12-27 11:25:39 | INFO    | Winning model family: logistic_regression | CV F1 scores: {'logistic_regression': 0.7628, 'random_forest': 0.7417, 'gradient_boosting': 0.7447}
+2026-12-27 11:25:39 | INFO    | [Stage 4/6] Evaluating winning model on held-out test set...
+2026-12-27 11:25:39 | INFO    | Evaluation metrics: {'f1_score': 0.723, 'roc_auc': 0.8394, 'precision': 0.7333, 'recall': 0.713, 'accuracy': 0.7542, 'log_loss': 0.4943} | confusion_matrix={'tn': 104, 'fp': 28, 'fn': 31, 'tp': 77}
+2026-12-27 11:25:39 | INFO    | [Stage 5/6] Evaluating quality gate against floors and incumbent model...
+2026-12-27 11:25:39 | INFO    |   Gate [PASS] min_f1_floor: Candidate F1 (0.7230) >= floor (0.6500)
+2026-12-27 11:25:39 | INFO    |   Gate [PASS] min_roc_auc_floor: Candidate ROC-AUC (0.8394) >= floor (0.7800)
+2026-12-27 11:25:39 | INFO    | [Stage 6/6] Quality gate PASSED. Staging, verifying, and promoting model...
+2026-12-27 11:25:39 | INFO    | Model promoted | version=v20261227_055539 | sha256=a8e758886905... | archived_prev=none
+2026-12-27 11:25:50 | INFO    | Run logged durably | status=PROMOTED | duration=3.79s | db=pipeline_runs.db | jsonl=pipeline_runs.jsonl
+2026-12-27 11:25:50 | INFO    | ========================================================================
+2026-12-27 11:26:00 | INFO    | ========================================================================
+2026-12-27 11:26:00 | INFO    | Starting ML retraining pipeline | run_id=run_scheduled_20261227T055600Z_40bf | trigger=scheduled
+2026-12-27 11:26:00 | INFO    | [Stage 1/6] Ingesting and validating data...
+2026-12-27 11:26:00 | INFO    | Data validated | source=simulated_weekly_batch:+200_rows | total_rows=1400 | new_batch=200 | classes={'0': 763, '1': 637}
+2026-12-27 11:26:00 | INFO    | [Stage 2/6] Preprocessing features and splitting train/test...
+2026-12-27 11:26:00 | INFO    | Split ready | train=1120 | test=280 | duplicates_removed=0
+2026-12-27 11:26:00 | INFO    | [Stage 3/6] Training candidate models with 5-fold stratified CV...
+2026-12-27 11:26:04 | INFO    | Winning model family: logistic_regression | CV F1 scores: {'logistic_regression': 0.7624, 'random_forest': 0.7287, 'gradient_boosting': 0.7271}
+2026-12-27 11:26:04 | INFO    | [Stage 4/6] Evaluating winning model on held-out test set...
+2026-12-27 11:26:04 | INFO    | Evaluation metrics: {'f1_score': 0.7634, 'roc_auc': 0.8752, 'precision': 0.7407, 'recall': 0.7874, 'accuracy': 0.7786, 'log_loss': 0.4401} | confusion_matrix={'tn': 118, 'fp': 35, 'fn': 27, 'tp': 100}
+2026-12-27 11:26:04 | INFO    | [Stage 5/6] Evaluating quality gate against floors and incumbent model...
+2026-12-27 11:26:04 | INFO    |   Gate [PASS] min_f1_floor: Candidate F1 (0.7634) >= floor (0.6500)
+2026-12-27 11:26:04 | INFO    |   Gate [PASS] min_roc_auc_floor: Candidate ROC-AUC (0.8752) >= floor (0.7800)
+2026-12-27 11:26:04 | INFO    |   Gate [PASS] non_regression_f1: Candidate F1 (0.7634) >= incumbent F1 (0.7230) + min_delta (+0.0000)
+2026-12-27 11:26:04 | INFO    |   Gate [PASS] non_regression_roc_auc: Candidate ROC-AUC (0.8752) >= incumbent ROC-AUC (0.8394) - max_drop (0.0100)
+2026-12-27 11:26:04 | INFO    | [Stage 6/6] Quality gate PASSED. Staging, verifying, and promoting model...
+2026-12-27 11:26:04 | INFO    | Model promoted | version=v20261227_055604 | sha256=037e1bb5b0f3... | archived_prev=v20261227_055539
+2026-12-27 11:26:08 | INFO    | Run logged durably | status=PROMOTED | duration=3.75s | db=pipeline_runs.db | jsonl=pipeline_runs.jsonl
+2026-12-27 11:26:08 | INFO    | ========================================================================
+2026-12-27 11:26:12 | INFO    | ========================================================================
+2026-12-27 11:26:12 | INFO    | Starting ML retraining pipeline | run_id=run_failure_test_20261227T055612Z_35b7 | trigger=failure_test
+2026-12-27 11:26:12 | WARNING | Failure simulation active: corrupt_data
+2026-12-27 11:26:12 | INFO    | [Stage 1/6] Ingesting and validating data...
+2026-12-27 11:26:12 | ERROR   | Pipeline FAILED at stage 'ingest_and_validate' | DataValidationError: Column 'tenure_months' has 200 value(s) outside bounds [0.0, 240.0] (100.0%).
+2026-12-27 11:26:12 | ERROR   | Production model artifact remains untouched.
+2026-12-27 11:26:17 | INFO    | Run logged durably | status=FAILED | duration=0.03s | db=pipeline_runs.db | jsonl=pipeline_runs.jsonl
+2026-12-27 11:26:17 | INFO    | ========================================================================
+2026-12-27 11:26:17 | INFO    | ========================================================================
+2026-12-27 11:26:17 | INFO    | Starting ML retraining pipeline | run_id=run_failure_test_20261227T055617Z_fc96 | trigger=failure_test
+2026-12-27 11:26:17 | WARNING | Failure simulation active: missing_columns
+2026-12-27 11:26:17 | INFO    | [Stage 1/6] Ingesting and validating data...
+2026-12-27 11:26:17 | ERROR   | Pipeline FAILED at stage 'ingest_and_validate' | DataValidationError: Missing required column(s): ['monthly_charges', 'contract_type']. Found columns: ['customer_id', 'tenure_months', 'total_charges', 'support_tickets', 'late_payments', 'usage_gb', 'internet_service', 'payment_method', 'paperless_billing', 'churn', 'ingested_at']
+2026-12-27 11:26:17 | ERROR   | Production model artifact remains untouched.
+2026-12-27 11:26:17 | INFO    | Run logged durably | status=FAILED | duration=0.02s | db=pipeline_runs.db | jsonl=pipeline_runs.jsonl
+2026-12-27 11:26:17 | INFO    | ========================================================================
+2026-12-27 11:26:17 | INFO    | ========================================================================
+2026-12-27 11:26:17 | INFO    | Starting ML retraining pipeline | run_id=run_failure_test_20261227T055617Z_a91f | trigger=failure_test
+2026-12-27 11:26:17 | WARNING | Failure simulation active: high_nulls
+2026-12-27 11:26:17 | INFO    | [Stage 1/6] Ingesting and validating data...
+2026-12-27 11:26:17 | ERROR   | Pipeline FAILED at stage 'ingest_and_validate' | DataValidationError: Null ratio exceeded threshold (15%) in column(s): tenure_months=65.0%, monthly_charges=65.0%
+2026-12-27 11:26:17 | ERROR   | Production model artifact remains untouched.
+2026-12-27 11:26:17 | INFO    | Run logged durably | status=FAILED | duration=0.02s | db=pipeline_runs.db | jsonl=pipeline_runs.jsonl
+2026-12-27 11:26:17 | INFO    | ========================================================================
+2026-12-27 11:26:17 | INFO    | ========================================================================
+2026-12-27 11:26:17 | INFO    | Starting ML retraining pipeline | run_id=run_failure_test_20261227T055617Z_4100 | trigger=failure_test
+2026-12-27 11:26:17 | WARNING | Failure simulation active: bad_labels
+2026-12-27 11:26:17 | INFO    | [Stage 1/6] Ingesting and validating data...
+2026-12-27 11:26:17 | ERROR   | Pipeline FAILED at stage 'ingest_and_validate' | DataValidationError: Target column 'churn' contains non-numeric label(s).
+2026-12-27 11:26:17 | ERROR   | Production model artifact remains untouched.
+2026-12-27 11:26:17 | INFO    | Run logged durably | status=FAILED | duration=0.03s | db=pipeline_runs.db | jsonl=pipeline_runs.jsonl
+2026-12-27 11:26:17 | INFO    | ========================================================================
+2026-12-27 11:26:17 | INFO    | ========================================================================
+2026-12-27 11:26:17 | INFO    | Starting ML retraining pipeline | run_id=run_failure_test_20261227T055617Z_5653 | trigger=failure_test
+2026-12-27 11:26:17 | WARNING | Failure simulation active: regression
+2026-12-27 11:26:17 | INFO    | [Stage 1/6] Ingesting and validating data...
+2026-12-27 11:26:17 | INFO    | Data validated | source=simulated_failure:regression_noisy_labels | total_rows=1400 | new_batch=0 | classes={'0': 700, '1': 700}
+2026-12-27 11:26:17 | INFO    | [Stage 2/6] Preprocessing features and splitting train/test...
+2026-12-27 11:26:17 | INFO    | Split ready | train=1120 | test=280 | duplicates_removed=0
+2026-12-27 11:26:17 | INFO    | [Stage 3/6] Training candidate models with 5-fold stratified CV...
+2026-12-27 11:26:21 | INFO    | Winning model family: logistic_regression | CV F1 scores: {'logistic_regression': 0.5004, 'random_forest': 0.484, 'gradient_boosting': 0.4954}
+2026-12-27 11:26:21 | INFO    | [Stage 4/6] Evaluating winning model on held-out test set...
+2026-12-27 11:26:21 | INFO    | Evaluation metrics: {'f1_score': 0.5442, 'roc_auc': 0.522, 'precision': 0.5195, 'recall': 0.5714, 'accuracy': 0.5214, 'log_loss': 0.6946} | confusion_matrix={'tn': 66, 'fp': 74, 'fn': 60, 'tp': 80}
+2026-12-27 11:26:21 | INFO    | [Stage 5/6] Evaluating quality gate against floors and incumbent model...
+2026-12-27 11:26:21 | INFO    |   Gate [FAIL] min_f1_floor: Candidate F1 (0.5442) >= floor (0.6500)
+2026-12-27 11:26:21 | INFO    |   Gate [FAIL] min_roc_auc_floor: Candidate ROC-AUC (0.5220) >= floor (0.7800)
+2026-12-27 11:26:21 | INFO    |   Gate [FAIL] non_regression_f1: Candidate F1 (0.5442) >= incumbent F1 (0.7634) + min_delta (+0.0000)
+2026-12-27 11:26:21 | INFO    |   Gate [FAIL] non_regression_roc_auc: Candidate ROC-AUC (0.5220) >= incumbent ROC-AUC (0.8752) - max_drop (0.0100)
+2026-12-27 11:26:21 | WARNING | Model REJECTED by quality gate. Production artifact preserved untouched.
+2026-12-27 11:26:21 | WARNING | Reason: Rejected by quality gate (min_f1_floor; min_roc_auc_floor; non_regression_f1; non_regression_roc_auc): Candidate F1 (0.5442) >= floor (0.6500)
+2026-12-27 11:26:21 | INFO    | Run logged durably | status=REJECTED | duration=3.77s | db=pipeline_runs.db | jsonl=pipeline_runs.jsonl
+2026-12-27 11:26:21 | INFO    | ========================================================================

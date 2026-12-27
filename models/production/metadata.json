@@ -1,0 +1,93 @@
+{
+  "version": "v20261227_055604",
+  "model_name": "customer_churn_classifier",
+  "promoted_at": "2026-12-27T05:56:04+00:00",
+  "artifact_sha256": "037e1bb5b0f39e8188bcbe70d030a4d29998b1ab7751edc78092cef072505048",
+  "artifact_path": "models/production/model.joblib",
+  "run_id": "run_scheduled_20261227T055600Z_40bf",
+  "trigger_source": "scheduled",
+  "model_family": "logistic_regression",
+  "hyperparameters": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "class_weight": "balanced"
+  },
+  "cv_scores": {
+    "logistic_regression": 0.7624,
+    "random_forest": 0.7287,
+    "gradient_boosting": 0.7271
+  },
+  "metrics": {
+    "f1_score": 0.7634,
+    "roc_auc": 0.8752,
+    "precision": 0.7407,
+    "recall": 0.7874,
+    "accuracy": 0.7786,
+    "log_loss": 0.4401
+  },
+  "confusion_matrix": {
+    "tn": 118,
+    "fp": 35,
+    "fn": 27,
+    "tp": 100
+  },
+  "data": {
+    "source": "simulated_weekly_batch:+200_rows",
+    "rows_total": 1400,
+    "rows_new_batch": 200,
+    "train_rows": 1120,
+    "test_rows": 280,
+    "dataset_sha256": "d293cde4d1327c2b305b272d17817d50cddf921fd8aae841a3a7d539a95855f6"
+  },
+  "quality_gate": {
+    "approved": true,
+    "is_bootstrap": false,
+    "reason": "Candidate approved: F1 0.7634 vs 0.7230 (+0.0404), ROC-AUC 0.8752 vs 0.8394 (+0.0358).",
+    "candidate_metrics": {
+      "f1_score": 0.7634,
+      "roc_auc": 0.8752,
+      "precision": 0.7407,
+      "recall": 0.7874,
+      "accuracy": 0.7786,
+      "log_loss": 0.4401
+    },
+    "incumbent_metrics": {
+      "f1_score": 0.723,
+      "roc_auc": 0.8394,
+      "precision": 0.7333,
+      "recall": 0.713,
+      "accuracy": 0.7542,
+      "log_loss": 0.4943
+    },
+    "checks": [
+      {
+        "name": "min_f1_floor",
+        "passed": true,
+        "actual": 0.7634,
+        "threshold": 0.65,
+        "detail": "Candidate F1 (0.7634) >= floor (0.6500)"
+      },
+      {
+        "name": "min_roc_auc_floor",
+        "passed": true,
+        "actual": 0.8752,
+        "threshold": 0.78,
+        "detail": "Candidate ROC-AUC (0.8752) >= floor (0.7800)"
+      },
+      {
+        "name": "non_regression_f1",
+        "passed": true,
+        "actual": 0.7634,
+        "threshold": 0.723,
+        "detail": "Candidate F1 (0.7634) >= incumbent F1 (0.7230) + min_delta (+0.0000)"
+      },
+      {
+        "name": "non_regression_roc_auc",
+        "passed": true,
+        "actual": 0.8752,
+        "threshold": 0.8294,
+        "detail": "Candidate ROC-AUC (0.8752) >= incumbent ROC-AUC (0.8394) - max_drop (0.0100)"
+      }
+    ]
+  }
+}

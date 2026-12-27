@@ -1,0 +1,150 @@
+name: Weekly ML Retraining Pipeline
+
+on:
+  schedule:
+    # Runs automatically every Monday at 06:00 UTC (11:30 AM IST)
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      simulate_new_batch:
+        description: "Generate and ingest a fresh weekly batch of customer data"
+        type: boolean
+        default: true
+      simulate_failure:
+        description: "Inject a failure mode to verify safe handling (use 'none' for normal run)"
+        type: choice
+        default: "none"
+        options:
+          - "none"
+          - "corrupt_data"
+          - "missing_columns"
+          - "empty_data"
+          - "high_nulls"
+          - "bad_labels"
+          - "regression"
+      batch_size:
+        description: "Optional row count for the simulated weekly batch"
+        type: string
+        default: "200"
+      data_url:
+        description: "Optional HTTPS CSV URL to fetch incoming weekly batch from"
+        type: string
+        default: ""
+      min_f1:
+        description: "Optional override for minimum F1 quality gate floor (e.g. 0.65)"
+        type: string
+        default: ""
+      commit_changes:
+        description: "Commit updated model, data, and run logs back to branch (ignored on failure tests)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-ml-retraining
+  cancel-in-progress: false
+
+jobs:
+  retrain:
+    name: Retrain, Evaluate & Gate Model
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install pipeline dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run automated retraining pipeline
+        id: pipeline
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SIMULATE_BATCH: ${{ inputs.simulate_new_batch }}
+          INPUT_SIMULATE_FAILURE: ${{ inputs.simulate_failure }}
+          INPUT_BATCH_SIZE: ${{ inputs.batch_size }}
+          INPUT_DATA_URL: ${{ inputs.data_url }}
+          INPUT_MIN_F1: ${{ inputs.min_f1 }}
+        run: |
+          set -euo pipefail
+
+          ARGS=()
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            ARGS+=(--trigger scheduled --simulate-new-batch)
+          else
+            FAILURE_MODE="${INPUT_SIMULATE_FAILURE:-none}"
+            if [ "$FAILURE_MODE" != "none" ]; then
+              ARGS+=(--trigger failure_test --simulate-failure "$FAILURE_MODE" --no-persist-batch)
+            else
+              ARGS+=(--trigger manual)
+              if [ -n "$INPUT_DATA_URL" ]; then
+                ARGS+=(--data-url "$INPUT_DATA_URL")
+              elif [ "${INPUT_SIMULATE_BATCH:-true}" = "true" ]; then
+                ARGS+=(--simulate-new-batch)
+              fi
+            fi
+          fi
+
+          if [ -n "$INPUT_BATCH_SIZE" ] && [ "${INPUT_SIMULATE_FAILURE:-none}" = "none" ] && [ -z "$INPUT_DATA_URL" ]; then
+            ARGS+=(--batch-size "$INPUT_BATCH_SIZE")
+          fi
+
+          if [ -n "$INPUT_MIN_F1" ]; then
+            ARGS+=(--min-f1 "$INPUT_MIN_F1")
+          fi
+
+          echo "Executing: python -m src.pipeline ${ARGS[*]}"
+          python -m src.pipeline "${ARGS[@]}"
+
+      - name: Display recent durable run history
+        if: always()
+        run: |
+          python scripts/inspect_runs.py --limit 10
+
+      - name: Upload durable run logs and model artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ml-pipeline-artifacts-${{ github.run_number }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            logs/pipeline_runs.db
+            logs/pipeline_runs.jsonl
+            logs/pipeline.log
+            models/production/
+            mlruns/
+
+      - name: Commit updated model, dataset, and durable run logs
+        if: >-
+          success() &&
+          (github.event_name == 'schedule' ||
+           (inputs.simulate_failure == 'none' && inputs.commit_changes == true))
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          mkdir -p data/raw data/incoming models/production models/archive logs
+          git add -A data/raw data/incoming models/production models/archive logs/pipeline_runs.db logs/pipeline_runs.jsonl
+          if git diff --cached --quiet; then
+            echo "No artifact or log changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(ml-pipeline): automated weekly retrain run #${GITHUB_RUN_NUMBER} [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

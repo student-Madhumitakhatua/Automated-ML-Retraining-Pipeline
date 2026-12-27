@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# MLflow local tracking artifacts (ephemeral)
+mlruns/
+mlartifacts/
+*.mlflow*
+
+# Temporary staging & incoming scratch files
+models/staging/*
+!models/staging/.gitkeep
+tmp/
+data/tmp/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Note: models/production/, models/archive/, data/raw/, and logs/ are intentionally
+# kept trackable so automated weekly runs preserve durable history in Git.
+# Uncomment below if you prefer storing artifacts exclusively externally (e.g. S3/DVC).
+# models/archive/*
+# logs/pipeline.log

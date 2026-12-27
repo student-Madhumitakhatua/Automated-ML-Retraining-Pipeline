@@ -1,0 +1,72 @@
+{
+  "version": "v20261227_055539",
+  "model_name": "customer_churn_classifier",
+  "promoted_at": "2026-12-27T05:55:39+00:00",
+  "artifact_sha256": "a8e7588869053d73abd2313219f1b252d25812fa94a2b87ca553e5b312ee018a",
+  "artifact_path": "models/production/model.joblib",
+  "run_id": "run_manual_20261227T055535Z_e44d",
+  "trigger_source": "manual",
+  "model_family": "logistic_regression",
+  "hyperparameters": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "class_weight": "balanced"
+  },
+  "cv_scores": {
+    "logistic_regression": 0.7628,
+    "random_forest": 0.7417,
+    "gradient_boosting": 0.7447
+  },
+  "metrics": {
+    "f1_score": 0.723,
+    "roc_auc": 0.8394,
+    "precision": 0.7333,
+    "recall": 0.713,
+    "accuracy": 0.7542,
+    "log_loss": 0.4943
+  },
+  "confusion_matrix": {
+    "tn": 104,
+    "fp": 28,
+    "fn": 31,
+    "tp": 77
+  },
+  "data": {
+    "source": "base_dataset:customers.csv",
+    "rows_total": 1200,
+    "rows_new_batch": 0,
+    "train_rows": 960,
+    "test_rows": 240,
+    "dataset_sha256": "743c8bba308dfdd9c7207ba1df5e15cd0ca8804dd838dfc55cb2c27485000870"
+  },
+  "quality_gate": {
+    "approved": true,
+    "is_bootstrap": true,
+    "reason": "Bootstrap model approved (F1=0.7230, ROC-AUC=0.8394 cleared minimum quality floors).",
+    "candidate_metrics": {
+      "f1_score": 0.723,
+      "roc_auc": 0.8394,
+      "precision": 0.7333,
+      "recall": 0.713,
+      "accuracy": 0.7542,
+      "log_loss": 0.4943
+    },
+    "incumbent_metrics": null,
+    "checks": [
+      {
+        "name": "min_f1_floor",
+        "passed": true,
+        "actual": 0.723,
+        "threshold": 0.65,
+        "detail": "Candidate F1 (0.7230) >= floor (0.6500)"
+      },
+      {
+        "name": "min_roc_auc_floor",
+        "passed": true,
+        "actual": 0.8394,
+        "threshold": 0.78,
+        "detail": "Candidate ROC-AUC (0.8394) >= floor (0.7800)"
+      }
+    ]
+  }
+}
